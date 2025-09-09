@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Аукцион</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    
+    body {
+      background: linear-gradient(135deg, #e0f7fa, #ffffff);
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .login-box, .main-box {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    .header-bar h2 {
+      margin: 0;
+    }
+    .search-panel {
+      margin: 15px 0;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .search-panel input {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    .stats {
+      font-weight: bold;
+      margin: 10px 0;
+    }
+    .lots-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .lots-table th {
+      background: #f0f0f0;
+      padding: 10px;
+    }
+    .lots-table td {
+      padding: 8px;
+      border: 1px solid #ddd;
+    }
+    .admin-panel {
+      margin-top: 20px;
+      background: #f9f9f9;
+      padding: 15px;
+      border-radius: 8px;
+    }
+    .btn {
+      padding: 8px 12px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background: #0056b3;
+    }
+    .modal {
+     position: fixed;
+     top: 0;
+     left: 0;
+     width: 100%;
+     height: 100%;
+     background: rgba(0,0,0,0.5);
+     display: flex;
+     justify-content: center;
+     align-items: center;
+     z-index: 1000;
+    }
+
+   .modal-content {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    max-width: 400px;
+   }
+
+   .modal-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+   }
+  </style>
+ 
+</head>
+<div id="modalOverlay" class="modal-overlay hidden">
+  <div class="modal-content">
+    <p id="modalMessage">Текст сообщения</p>
+    <button class="btn" onclick="closeModal()">ОК</button>
+  </div>
+</div>
+
+<body>
+<div class="container">
+
+  
+
+  <!-- Основная страница -->
+  <div id="mainPage" class="main-box hidden">
+    <div id="winnerBanner" class="hidden">🎉 Вы победили в последнем аукционе!</div>
+
+    <div class="header-bar">
+      <h2>🏆 Аукцион</h2>
+      <div>
+        <span>Привет, <b id="currentUser"></b>!</span>
+        <button id="logoutBtn" class="btn" style="background:#dc3545; margin-left:10px;">Выйти</button>
+      </div>
+    </div>
+    <label>⏱️ Начало торгов:</label>
+    <input type="datetime-local" id="lotStartTime">
+ 
+
+    <div class="links">
+      <a href="history.html" class="btn" style="background:#28a745;">📜 История ставок</a>
+      <a href="cabinet.html" class="btn" style="background:#17a2b8;">👤 Личный кабинет</a>
+      <a href="feedback.html" class="btn" style="background:#ffc107; color:#000;">💬 Обратная связь</a>
+      
+      <a href="calendar.html" class="btn" style="background:#6f42c1;">📅 Календарь</a>
+      <a href="soon.html" class="btn" style="background:#20c997;">🕒 Скоро</a>
+
+    </div>
+    
+    
+
+
+    <div class="search-panel">
+      <input type="text" id="searchInput" placeholder="🔍 Поиск по названию...">
+      <button class="btn" onclick="filterMyBids()">📌 Мои ставки</button>
+      <button class="btn" onclick="renderLots()">🔄 Все лоты</button>
+    
+    </div>
+    <div class="sort-panel">
+      <label>Сортировать по:</label>
+      <select id="sortSelect">
+        <option value="default">По умолчанию</option>
+        <option value="priceAsc">Цена ↑</option>
+        <option value="priceDesc">Цена ↓</option>
+        <option value="endTime">Время окончания</option>
+        <option value="bidsCount">Кол-во ставок</option>
+      </select>
+    </div>
+    <div id="nextAuctionBanner" class="hidden"></div>
+    
+    
+    <div class="stats" id="statsPanel"></div>
+
+    <div class="table-wrapper">
+      <table id="lotsTable" class="hidden">
+        <thead>
+          <tr>
+            <th>№</th>
+            <th>Название</th>
+            <th>Категория</th>
+            <th>Объём</th>
+            <th>Цена</th>
+            <th>Ставка</th>
+            <th>Статус</th>
+            <th>Осталось</th>
+            <th>Ставка</th>
+            <th>Действия</th>
+          </tr>
+        </thead>
+        <tbody id="lotsList"></tbody> <!-- ← ОБЯЗАТЕЛЕН -->
+      </table>
+      
+      </table>
+    </div>
+    <div id="nextAuctionBanner" style="
+    display:none; 
+    text-align:center; 
+    margin-top:20px; 
+    font-size:18px; 
+    font-weight:bold;
+    color:#d9534f;
+    "></div>
+    <div id="soonLots" style="display:none;">
+      <h3>🕒 Запланированные лоты</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Название</th>
+            <th>Категория</th>
+            <th>Размер</th>
+            <th>Стартовая цена</th>
+            <th>Начало торгов</th>
+          </tr>
+        </thead>
+        <tbody id="soonLotsBody"></tbody>
+      </table>
+    </div>
+    
+    <!-- Панель администратора -->
+    <div id="adminPanel" class="admin-panel hidden">
+      <h3>👑 Панель администратора</h3>
+      <div style="margin: 10px 0;">
+        <label>📅 С даты: <input type="date" id="filterStartDate"></label>
+        <label>по: <input type="date" id="filterEndDate"></label>
+        <button class="btn" onclick="renderWinners()">🔍 Показать</button>
+      </div>
+      
+      <div id="winnersPanel" style="margin:15px 0;"></div>
+      <div style="margin:10px 0;">
+        <button class="btn" onclick="downloadWinnersExcel()">📊 Скачать победителей (Excel)</button>
+        <button class="btn" style="background:#dc3545;" onclick="clearWinners()">🗑 Очистить победителей</button>
+      </div>      
+      <h4>➕ Добавить пользователя</h4>
+      <form id="addUserForm">
+        <input type="text" id="newUsername" placeholder="Имя пользователя" required />
+        <input type="password" id="newPassword" placeholder="Пароль" required />
+        <select id="newUserRole">
+          <option value="user">Обычный пользователь</option>
+          <option value="admin">Администратор</option>
+        </select>
+        <button type="submit" class="btn">Добавить пользователя</button>
+      </form>
+
+      <hr>
+      <h4>➕ Добавить лот</h4>
+      <form id="addLotForm">
+        <input type="number" id="newLotMinVolume" placeholder="Мин. объём" required />
+        <input type="number" id="newLotMinBid" placeholder="Мин. ставка" required />
+        <input type="text" id="newLotTitle" placeholder="Название" required />
+        <input type="text" id="newLotCategory" placeholder="Категория" required />
+        <input type="number" id="newLotPrice" placeholder="Цена" required />
+        <input type="text" id="newLotSize" placeholder="Размер (например, 10 тонн)" required />
+        <label>⏱️ Начало торгов:</label>
+        <input type="datetime-local" id="newLotStartTime" required />
+        <label>⏰ Время окончания:</label>
+        <input type="datetime-local" id="newLotEndTime" required />
+        <select id="newLotStatus">
+          <option value="active">Активный</option>
+          <option value="sold">Продан</option>
+        </select>
+        <button type="submit" class="btn">Добавить лот</button>
+      </form>
+
+      <hr>
+      <h4>💾 Управление данными</h4>
+      <button class="btn" onclick="saveToLocalStorage()">💽 Сохранить в LocalStorage</button>
+      <button class="btn" onclick="loadFromLocalStorage()">📥 Загрузить из LocalStorage</button>
+      <button class="btn" onclick="downloadJSON()">⬇️ Скачать JSON</button>
+      <br><br>
+      <label>📄 Загрузить Excel (.xlsx):
+        <input type="file" accept=".xlsx" onchange="handleExcelUpload(event)">
+      </label>
+      <br>
+      <label>📤 Загрузить JSON:
+        <input type="file" accept="application/json" onchange="uploadJSONFile(event)">
+      </label>
+      <hr>
+  <h4>👥 История пользователей</h4>
+  
+  <div class="admin-controls">
+    <label>
+      Роль:
+      <select id="userRoleFilter">
+        <option value="all">Все</option>
+        <option value="user">Пользователи</option>
+        <option value="admin">Админы</option>
+      </select>
+    </label>
+    <button onclick="loadUsersHistory()" class="btn">🔄 Обновить</button>
+  </div>
+  
+  <table id="usersHistoryTable">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Логин</th>
+        <th>Роль</th>
+        <th>Ставок</th>
+        <th>Побед</th>
+        <th>Дата регистрации</th>
+        <th>Действия</th> <!-- Новая колонка -->
+      </tr>
+    </thead>
+    <tbody id="usersHistoryBody"></tbody>
+  </table>
+  
+  <button onclick="downloadUsersExcel()" class="btn-download">📊 Экспорт в Excel</button>
+</div>
+    </div>
+  </div>
+</div>
+
+<link rel="stylesheet" href="/styles.css">
+<script src="/auction.js"></script>
+
+<button class="btn" onclick="toggleTheme()">🌓 Тема</button>
+
+</body>
+</html>

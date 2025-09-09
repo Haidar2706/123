@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Вход в аукцион</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body {
+      background: linear-gradient(135deg, #e0f7fa, #ffffff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+    .login-box {
+      background: #fff;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 400px;
+    }
+    .login-box input, .login-box button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    .btn {
+      background: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background: #0056b3;
+    }
+    .error {
+      color: red;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-box">
+    <h2>🔐 Вход в аукцион</h2>
+    <div class="error" id="loginError"></div>
+    <input type="text" id="loginUsername" placeholder="Логин" />
+    <input type="password" id="loginPassword" placeholder="Пароль" />
+    <button onclick="loginUser()" class="btn">Войти</button>
+
+    <p>Тест: <b>admin/admin</b> или <b>user/user</b></p>
+    <hr>
+<h4>✉️ Обратная связь</h4>
+<textarea id="feedbackText" placeholder="Ваше сообщение..." style="width: 100%; height: 100px;"></textarea>
+<button onclick="submitFeedback()" class="btn" style="margin-top: 10px;">📤 Отправить</button>
+<hr>
+<div style="margin-top: 15px; font-size: 14px; color: #555;">
+  <p>📞 Телефон: <a href="tel:+996554811558">+996 554 811 558</a></p>
+  <p>📧 Email: <a href="mailto:hajdarminibaev@gmail.com">hajdarminibaev@gmail.com</a></p>
+  <button onclick="resetUsers()" class="btn-reset" style="margin-top: 15px;">🔄 Сбросить пользователей</button>
+</div>
+
+  </div>
+  
+  <script src="auction.js" defer></script>
+ 
+  
+</body>
+</html>
